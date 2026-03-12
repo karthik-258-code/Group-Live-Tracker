@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Route Analysis - LOCATOR</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="assets/style.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        #map {
+            height: 65vh;
+            width: 100%;
+            border-radius: 20px;
+            z-index: 1;
+        }
+
+        .leaflet-container {
+            background: #f1f5f9 !important;
+        }
+    </style>
+</head>
+
+<body class="antialiased">
+    <video autoplay muted loop playsinline class="video-bg">
+        <source src="assets/bg-video.mp4" type="video/mp4">
+    </video>
+
+    <nav class="navbar navbar-expand-lg fixed-top shadow-sm">
+        <div class="container-fluid px-4">
+            <a class="navbar-brand fw-extrabold text-primary" href="index.html" style="letter-spacing: 1px;">LOCATOR</a>
+        </div>
+    </nav>
+
+    <main class="container py-5 mt-5">
+        <div class="glass-card mb-4 border-0">
+            <div class="row align-items-center g-4">
+                <div class="col-md-6">
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <i class="bi bi-clock-history text-primary fs-4"></i>
+                        <h4 class="fw-bold mb-0 text-dark">Temporal Reconstruction</h4>
+                    </div>
+                    <p class="text-muted small mb-0 fw-medium">Analyze movement patterns from secure location logs.</p>
+                </div>
+                <div class="col-md-6">
+                    <div class="input-group">
+                        <input type="date" id="historyDate" class="form-control bg-light border-0 py-2"
+                            style="border-radius: 12px 0 0 12px;">
+                        <button id="viewHistoryBtn" class="btn btn-primary px-4 fw-bold"
+                            style="border-radius: 0 12px 12px 0;">
+                            <i class="bi bi-play-circle-fill me-2"></i>RECONSTRUCT
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="glass-card border-0">
+            <div id="map" class="shadow-lg border border-white border-opacity-50"></div>
+        </div>
+    </main>
+
+    <div class="nav-dock shadow-lg">
+        <a href="index.html" class="nav-item">
+            <i class="bi bi-house-door-fill"></i>
+            <span>Home</span>
+        </a>
+        <a href="map.html" class="nav-item">
+            <i class="bi bi-geo-alt-fill"></i>
+            <span>Map</span>
+        </a>
+        <a href="history.html" class="nav-item active">
+            <i class="bi bi-clock-history"></i>
+            <span>History</span>
+        </a>
+        <a id="navLogoutBtn" class="nav-item text-danger">
+            <i class="bi bi-power"></i>
+            <span>Exit</span>
+        </a>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const token = localStorage.getItem('token');
+        const userId = localStorage.getItem('historyUserId');
+        let map;
+        let polyline;
+        let markers = [];
+
+        if (!token || !userId) window.location.href = 'index.html';
+
+        function initMap() {
+            map = L.map('map', { zoomControl: false }).setView([0, 0], 2);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+
+            document.getElementById('historyDate').valueAsDate = new Date();
+        }
+
+        document.getElementById('viewHistoryBtn').addEventListener('click', async () => {
+            const date = document.getElementById('historyDate').value;
+            if (!date) return alert('DATE REQUIRED');
+
+            const res = await fetch(`/api/locations/history/${userId}?date=${date}`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            const history = await res.json();
+
+            if (history.length === 0) {
+                alert('NO TEMPORAL DATA FOUND');
+                return;
+            }
+
+            drawRoute(history);
+        });
+
+        function drawRoute(history) {
+            const path = history.map(point => [
+                parseFloat(point.latitude),
+                parseFloat(point.longitude)
+            ]);
+
+            if (polyline) map.removeLayer(polyline);
+            markers.forEach(m => map.removeLayer(m));
+            markers = [];
+
+            polyline = L.polyline(path, {
+                color: '#4f46e5',
+                weight: 6,
+                opacity: 0.7,
+                smoothFactor: 1,
+                lineJoin: 'round'
+            }).addTo(map);
+
+            map.fitBounds(polyline.getBounds(), { padding: [40, 40] });
+
+            const startIcon = L.divIcon({ className: 'badge bg-success shadow-sm rounded-pill px-3 py-1 fw-bold', html: 'START NODE' });
+            const endIcon = L.divIcon({ className: 'badge bg-danger shadow-sm rounded-pill px-3 py-1 fw-bold', html: 'TERM NODE' });
+
+            const startMarker = L.marker(path[0], { icon: startIcon }).addTo(map);
+            const endMarker = L.marker(path[path.length - 1], { icon: endIcon }).addTo(map);
+
+            markers.push(startMarker, endMarker);
+        }
+
+        document.getElementById('navLogoutBtn').addEventListener('click', async () => {
+            if (window.Clerk && Clerk.user) await Clerk.signOut();
+            localStorage.clear();
+            window.location.href = 'login.html';
+        });
+
+        initMap();
+    </script>
+</body>
+
+</html>
