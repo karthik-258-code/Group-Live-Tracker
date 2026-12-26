@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live map - LOCATOR</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="assets/style.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        #map {
+            height: 70vh;
+            width: 100%;
+            border-radius: 20px;
+            z-index: 1;
+        }
+
+        .leaflet-container {
+            background: #f1f5f9 !important;
+        }
+    </style>
+</head>
+
+<body class="antialiased">
+    <video autoplay muted loop playsinline class="video-bg">
+        <source src="assets/bg-video.mp4" type="video/mp4">
+    </video>
+
+    <nav class="navbar navbar-expand-lg fixed-top shadow-sm">
+        <div class="container-fluid px-4">
+            <a class="navbar-brand fw-extrabold text-primary" href="index.html" style="letter-spacing: 1px;">LOCATOR</a>
+            <div id="creatorButtons" class="ms-auto" hidden>
+                <button class="btn btn-outline-primary btn-sm rounded-pill px-3 fw-bold" data-bs-toggle="modal"
+                    data-bs-target="#geofenceModal">Geofence</button>
+                <button class="btn btn-primary btn-sm rounded-pill px-3 fw-bold" data-bs-toggle="modal"
+                    data-bs-target="#inviteModal">Invite</button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container py-5 mt-5">
+        <div class="row g-4">
+            <div class="col-12">
+                <div class="glass-card mb-4 border-0">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="bi bi-broadcast text-primary fs-4"></i>
+                            <h4 id="groupName" class="fw-bold mb-0 text-dark">Loading…</h4>
+                        </div>
+                        <span id="sharingStatus" class="small text-muted fw-bold" role="status">Waiting for your location</span>
+                    </div>
+                    <div id="map" class="shadow-lg border border-white border-opacity-50"></div>
+                </div>
+            </div>
+
+            <div class="col-12">
+                <div class="glass-card border-0">
+                    <div class="d-flex align-items-center gap-2 mb-4">
+                        <i class="bi bi-people-fill text-primary"></i>
+                        <h5 class="fw-bold mb-0 text-dark">Members</h5>
+                    </div>
+                    <div class="row g-3" id="memberList">
+                        <!-- Members will appear here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div class="modal fade" id="inviteModal" tabindex="-1" aria-labelledby="inviteTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <form id="inviteForm" class="glass-card modal-content border-0 p-4">
+                <h5 id="inviteTitle" class="fw-bold mb-4">Invite someone</h5>
+                <label for="inviteUsername" class="form-label small text-muted fw-bold">Username</label>
+                <input type="text" id="inviteUsername" class="form-control mb-4" required maxlength="50"
+                    autocomplete="off">
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-outline-secondary flex-grow-1"
+                        data-bs-dismiss="modal">Cancel</button>
+                    <button class="btn btn-primary flex-grow-1">Send invitation</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal fade" id="geofenceModal" tabindex="-1" aria-labelledby="geofenceTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <form id="geofenceForm" class="glass-card modal-content border-0 p-4">
+                <h5 id="geofenceTitle" class="fw-bold mb-2">Geofence</h5>
+                <p class="small text-muted">You and the member get a notification when a member leaves this area. Its center
+                    is the middle of the map as you see it now.</p>
+                <label for="geofenceRadius" class="form-label small text-muted fw-bold">Radius in metres</label>
+                <input type="number" id="geofenceRadius" class="form-control mb-4" required min="50" max="1000000"
+                    value="1000">
+                <div class="d-flex gap-2">
+                    <button type="button" id="removeGeofenceBtn" class="btn btn-outline-danger flex-grow-1"
+                        hidden>Remove</button>
+                    <button class="btn btn-primary flex-grow-1">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="nav-dock shadow-lg">
+        <a href="index.html" class="nav-item">
+            <i class="bi bi-house-door-fill"></i>
+            <span>Home</span>
+        </a>
+        <a href="map.html" class="nav-item active">
+            <i class="bi bi-geo-alt-fill"></i>
+            <span>Map</span>
+        </a>
+        <a href="history.html" class="nav-item">
+            <i class="bi bi-clock-history"></i>
+            <span>History</span>
+        </a>
+        <button type="button" id="navLogoutBtn" class="nav-item text-danger border-0 bg-transparent p-0">
+            <i class="bi bi-power"></i>
+            <span>Log out</span>
+        </button>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="assets/app.js"></script>
+    <script src="assets/maps.js"></script>
+    <script src="assets/map.js"></script>
+</body>
+
+</html>
